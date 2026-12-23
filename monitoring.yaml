@@ -1,0 +1,60 @@
+fullnameOverride: dwell-monitor
+defaultRules: {create: false}
+alertmanager: {enabled: false}
+nodeExporter: {enabled: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}
+kubeApiServer: {enabled: false}
+coreDns: {enabled: false}
+grafana:
+  defaultDashboardsEnabled: false
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+  sidecar:
+    dashboards:
+      searchNamespace: monitoring
+prometheus:
+  prometheusSpec:
+    retention: 3d
+    retentionSize: 1500MB
+    scrapeInterval: 10s
+    evaluationInterval: 5s
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests:
+              storage: 2Gi
+kube-state-metrics:
+  prometheus:
+    monitor:
+      interval: 5s
+additionalPrometheusRulesMap:
+  dwell:
+    groups:
+      - name: dwell
+        interval: 5s
+        rules:
+          - alert: DwellUnavailable
+            expr: kube_deployment_status_replicas_available{namespace="dwell-lab",deployment="dwell"} < 1 or absent(kube_deployment_status_replicas_available{namespace="dwell-lab",deployment="dwell"})
+            for: 15s
+            labels: {severity: critical, agent: dwell}
+          - alert: DwellOOMKilled
+            expr: kube_pod_container_status_last_terminated_reason{namespace="dwell-lab",container="dwell",reason="OOMKilled"} == 1 and on(pod,namespace) increase(kube_pod_container_status_restarts_total{namespace="dwell-lab",container="dwell"}[2m]) > 0
+            labels: {severity: critical, agent: dwell}
+          - alert: DwellRestartLoop
+            expr: kube_pod_container_status_waiting_reason{namespace="dwell-lab",container="dwell",reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull"} == 1
+            for: 10s
+            labels: {severity: critical, agent: dwell}
+          - alert: DwellMemoryHigh
+            expr: max(container_memory_working_set_bytes{namespace="dwell-lab",container="dwell"}) / max(kube_pod_container_resource_limits{namespace="dwell-lab",container="dwell",resource="memory"}) > 0.85
+            for: 30s
+            labels: {severity: warning, agent: dwell}

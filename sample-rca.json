@@ -1,0 +1,38 @@
+{
+  "id": "d0e3adbaacaa4a0680a01cacd96c80e3",
+  "mode": "replay",
+  "detected": 1798062863.226797,
+  "investigation_seconds": 0.0021898746490478516,
+  "status": "resolved",
+  "evidence": {
+    "reason": "OOMKilled",
+    "current": [
+      "dwell:1.0.9",
+      "32Mi"
+    ],
+    "previous": [
+      "dwell:1.0.8",
+      "512Mi"
+    ],
+    "logs": "Sample: Starting Next.js",
+    "events": "Sample: BackOff restarting failed container"
+  },
+  "references": [
+    {
+      "file": "memory.md",
+      "excerpt": "Example INC-008. OOMKilled after a memory limit reduction. Restore the prior limit if node capacity allows or roll back the complete release. Check readiness and restart counts.\n"
+    }
+  ],
+  "diagnosis": "Likely memory limit regression from 512Mi to 32Mi. OOM termination confirmed. Check node pressure and memory use before inferring a leak.",
+  "actions": [
+    "memory",
+    "rollback"
+  ],
+  "narrative": "Example INC-008. OOMKilled after a memory limit reduction. Restore the prior limit if node capacity allows or roll back the complete release. Check readiness and restart counts.\n",
+  "action": "rollback",
+  "decision_time": 1798062863.230767,
+  "verification": "Simulated healthy",
+  "finished": 1798062863.231026,
+  "prevention": "Check memory changes in CI and canary new releases before full rollout.",
+  "correct": true
+}

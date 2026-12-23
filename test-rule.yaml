@@ -1,0 +1,11 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: {name: dwell-pipeline-test, namespace: monitoring, labels: {release: dwell}}
+spec:
+  groups:
+  - name: dwell-synthetic
+    interval: 5s
+    rules:
+    - alert: DwellPipelineTest
+      expr: kube_deployment_status_replicas_available{namespace="dwell-lab",deployment="dwell"} == 1
+      labels: {agent: dwell, severity: test}

@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dwell
+  namespace: dwell-lab
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: dwell}
+  template:
+    metadata:
+      labels: {app: dwell}
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: dwell
+          image: dwell:1.0.8
+          imagePullPolicy: Never
+          resources:
+            requests: {memory: 16Mi, cpu: 50m}
+            limits: {memory: 512Mi, cpu: "1"}
+          readinessProbe:
+            httpGet: {path: /api/config, port: 3000}
+            periodSeconds: 3
+            timeoutSeconds: 2

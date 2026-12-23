@@ -1,0 +1,11 @@
+reports/
+.venv/
+__pycache__/
+.env*
+*.pem
+*.key
+*.log
+.DS_Store
+node_modules/
+kubeconfig*
+.lab/
