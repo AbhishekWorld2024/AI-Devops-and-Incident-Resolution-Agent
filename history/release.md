@@ -1,0 +1,1 @@
+Dwell lab drill. Release 1.0.9 had the same code as 1.0.8 but a 32Mi limit instead of 512Mi. OOMKilled and exit 137 were observed. Human approval restored 512Mi on 1.0.9. Readiness and HTTP 200 were verified. This is a historical case, not a default sizing rule.

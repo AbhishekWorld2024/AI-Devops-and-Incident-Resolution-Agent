@@ -1,0 +1,1 @@
+Readiness probe failed, HTTP 503 or zero available replicas. Compare ready pods with desired replicas. Check the health path, service target port and endpoints. On OpenShift check route admission. An old startup probe warning alone is insufficient evidence of an ongoing outage.

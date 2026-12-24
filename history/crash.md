@@ -1,0 +1,1 @@
+CrashLoopBackOff means repeated container failures. Collect the last termination code and previous logs. Compare the release, configuration references and memory limit with the previous revision. Escalate when the cause is unclear. Never assume a restart fixes a crash.
