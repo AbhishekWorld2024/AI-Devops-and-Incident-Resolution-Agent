@@ -4,9 +4,10 @@ import httpx, uvicorn
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse, Response
 os.environ["MODE"]="kind"
-import agent, cluster
+import agent, cluster, assistant_ops
 
 app = FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+app.include_router(assistant_ops.router)
 base = "http://127.0.0.1:8088"
 token = secrets.token_urlsafe(32)
 root = Path(__file__).resolve().parent
@@ -89,6 +90,7 @@ def decision(key:str,choice:str,confirm:str):
     return agent.decide(key,choice,confirm)
 
 if __name__=="__main__":
+    assistant_ops.start()
     threading.Thread(target=tunnels,daemon=True).start()
     try:uvicorn.run(app,host="127.0.0.1",port=8088,access_log=False)
     finally:

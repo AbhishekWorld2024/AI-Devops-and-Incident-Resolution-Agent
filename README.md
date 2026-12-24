@@ -9,7 +9,7 @@ Use Python 3.12 in the repository root.
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-ops.txt
 python -m unittest
 python run.py replay
 ```
@@ -25,6 +25,7 @@ source env.sh
 bash lab.sh setup
 docker run -d --name dwell-local-ai --restart unless-stopped -p 127.0.0.1:11434:11434 --memory=3g ollama/ollama
 docker exec dwell-local-ai ollama pull qwen2.5:1.5b
+docker exec dwell-local-ai ollama pull all-minilm
 helm upgrade --install dwell kube-prometheus-stack --repo https://prometheus-community.github.io/helm-charts --version 96.9.5 -n monitoring --create-namespace -f monitoring.yaml --wait
 bash build-monitor.sh
 bash deploy-monitor.sh
@@ -42,5 +43,10 @@ In a second terminal, source env.sh and run `bash lab.sh crash`. This intentiona
 
 The single-operator CLI starts an authenticated FastAPI service on a temporary loopback port. JSON reports in reports/ contain raw evidence and must stay private. Metrics separate replay and kind. MTTR averages resolved cases from investigation start through verification including approval wait. Investigation time includes polling request overhead for the detecting scan. Accuracy averages manual yes/no labels. Recovery success divides verified recoveries by finished attempts including failed checks. Missing denominators return null. These metrics exclude downtime before detection.
 
-The recovery CLI uses direct kubectl queries and file storage. The lab does not yet integrate Alertmanager, CloudWatch, PostgreSQL, ChromaDB, MCP or a separate React operations UI. Do not expose this lab API or grant production access.
+The recovery CLI uses direct kubectl queries and file storage. The lab does not yet integrate Alertmanager, CloudWatch, PostgreSQL or production authentication. Do not expose this lab API or grant production access.
 
+## Ask AI and OpenShift
+
+[Agent guide](AGENT.md) covers read-only MCP tools, ChromaDB retrieval, Qwen troubleshooting and the optional OpenShift Sandbox integration. The local drill uses human-approved recovery. OpenShift monitoring is read-only and awaits live Sandbox validation.
+
+For the optional macOS launchers, run `chmod +x *.command openshift/Connect.command` after cloning. Run the commands from the repository root.
